@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MyAeroGlass Quad</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:-apple-system,system-ui,sans-serif;margin:0;padding:16px;background:#111;color:#eee}
+.wrap{max-width:520px;margin:0 auto}
+h1{text-align:center;font-size:1.25em;color:#7ec8e3;margin:4px 0 16px}
+.card{background:#1e1e1e;border-radius:12px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 12px;font-size:12px;letter-spacing:.6px;color:#8e8e93;font-weight:600}
+label{display:block;font-size:12px;color:#aaa;margin:10px 0 4px;font-weight:600}
+input[type=text],input[type=password],input[type=time],select{width:100%;padding:10px;border:1px solid #333;border-radius:8px;background:#2a2a2a;color:#eee;font-size:16px}
+button{padding:11px 14px;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer}
+.primary{width:100%;background:#7ec8e3;color:#111;margin-top:12px}
+.ghost{background:#2a2a2a;color:#7ec8e3;border:1px solid #7ec8e3}
+button:disabled{opacity:.45}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+.dot{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:8px;background:#ff9500}
+.dot.ok{background:#34c759}
+.muted{color:#8e8e93;font-size:13px}
+.big{font-size:15px;font-weight:600}
+ul{list-style:none;margin:10px 0 0;padding:0}
+li.net{display:flex;justify-content:space-between;padding:11px 12px;border:1px solid #333;border-radius:8px;margin-bottom:6px;cursor:pointer}
+li.net.sel{border-color:#7ec8e3;background:#1a2e36}
+.msg{margin-top:10px;font-size:13px;min-height:16px}
+.ok-t{color:#5fbd5f}.err-t{color:#e05050}
+input[type=range]{width:100%;margin:14px 0 4px}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:#8e8e93}
+.sched-hdr{display:grid;grid-template-columns:1fr 1fr 36px;gap:8px;margin-top:10px;font-size:12px;color:#8e8e93;font-weight:600}
+.sched-row{display:grid;grid-template-columns:1fr 1fr 36px;gap:8px;margin-top:8px;align-items:center}
+.rmbtn{background:none;color:#e05050;padding:0;width:36px;font-size:20px;cursor:pointer;border:none;line-height:1}
+.modebtn,.patbtn{background:#2a2a2a;color:#eee;border:1px solid #444;flex:1;min-width:0;font-size:14px}
+.modebtn.sel,.patbtn.sel{border-color:#7ec8e3;color:#7ec8e3}
+.colorbtn{width:36px;height:36px;border-radius:50%;border:3px solid transparent;cursor:pointer;margin:3px 4px 3px 0;padding:0;flex:0 0 auto}
+.colorbtn.sel{border-color:#fff}
+.colors{display:flex;flex-wrap:wrap;margin-top:8px}
+.show{background:none;color:#7ec8e3;padding:0 4px;flex:0 0 auto}
+.apt-row{display:flex;gap:8px;align-items:center;margin-top:10px}
+.apt-row input[type=text]{flex:0 0 80px;width:80px;font-size:16px;padding:10px 8px}
+.apt-st{flex:1;font-size:14px;font-weight:600;color:#8e8e93;min-height:20px}
+@media(max-width:480px){
+  .sched-hdr,.sched-row{display:flex;gap:6px;align-items:stretch}
+  .sched-row input[type=time]{flex:1;min-width:0;padding:8px 6px;font-size:14px}
+  .sched-row select{flex:0 0 80px;width:80px;padding:8px 6px;font-size:14px}
+  .sched-hdr span:first-child{flex:1}
+  .sched-hdr span:nth-child(2){flex:0 0 80px;text-align:left}
+}
+</style></head><body>
+<div class="wrap">
+<h1>MyAeroGlass Quad</h1>
+
+<div class="card">
+  <h2>STATUS</h2>
+  <div class="big"><span class="dot" id="dot"></span><span id="wst">Loading...</span></div>
+  <div class="muted" id="wip"></div>
+  <div class="muted" id="clock"></div>
+</div>
+
+<div class="card">
+  <h2>WIFI</h2>
+  <button class="ghost" id="scanBtn" style="width:100%">Scan for networks</button>
+  <div class="muted" id="scanSt" style="margin-top:8px"></div>
+  <ul id="nets"></ul>
+  <label>Network</label>
+  <input type="text" id="ssid" autocapitalize="none" autocorrect="off" placeholder="Network name">
+  <label>Password (leave empty for an open network)</label>
+  <div class="row"><input type="password" id="pwd" autocapitalize="none" autocorrect="off" placeholder="Password"><button class="show" id="showBtn" type="button" style="flex:0 0 60px">Show</button></div>
+  <button class="primary" id="wifiBtn">Join network</button>
+  <div class="msg" id="wifiMsg"></div>
+</div>
+
+<div class="card">
+  <h2>AIRPORTS</h2>
+  <div class="muted" style="margin-bottom:4px">LEDs 1-7 · 8-14 · 15-21 · 22-28</div>
+  <div id="aptRows"></div>
+  <button class="primary" id="airportsBtn">Save airports</button>
+  <div class="msg" id="airportsMsg"></div>
+</div>
+
+<div class="card">
+  <h2>BRIGHTNESS</h2>
+  <div class="big" id="briLbl">10</div>
+  <input type="range" id="bri" min="0" max="10" step="1" value="10">
+  <div class="scale"><span>Off</span><span>10</span></div>
+  <div class="msg" id="briMsg"></div>
+</div>
+
+<div class="card">
+  <h2>DISPLAY MODE</h2>
+  <div class="row" style="gap:6px;margin-bottom:4px">
+    <button class="modebtn sel" data-mode="weather" type="button">Weather</button>
+    <button class="modebtn" data-mode="solid" type="button">Solid</button>
+    <button class="modebtn" data-mode="pattern" type="button">Pattern</button>
+  </div>
+  <div id="colorPick" style="display:none">
+    <label>Color</label>
+    <div class="colors" id="modeColors"></div>
+  </div>
+  <div id="patternPick" style="display:none">
+    <label>Pattern</label>
+    <div class="row" style="gap:6px;margin-top:4px">
+      <button class="patbtn sel" data-pattern="rainbow_chase" type="button">Rainbow</button>
+      <button class="patbtn" data-pattern="rainbow_fade" type="button">Fade</button>
+      <button class="patbtn" data-pattern="christmas" type="button">Christmas</button>
+    </div>
+  </div>
+  <button class="primary" id="modeBtn">Set display</button>
+  <div class="msg" id="modeMsg"></div>
+</div>
+
+<div class="card">
+  <h2>BRIGHTNESS SCHEDULE</h2>
+  <div class="muted">Set brightness at specific times. Times shown in your local time (device must be online to sync its clock).</div>
+  <div id="sched"></div>
+  <button class="ghost" id="addSchedBtn" style="width:100%;margin-top:10px">+ Add entry</button>
+  <button class="primary" id="schedBtn">Save schedule</button>
+  <div class="msg" id="schedMsg"></div>
+</div>
+
+<details class="card">
+  <summary style="cursor:pointer;color:#8e8e93;font-size:12px;letter-spacing:.6px;font-weight:600;user-select:none">ADVANCED</summary>
+  <label>API hostname</label>
+  <input type="text" id="api" autocapitalize="none" autocorrect="off">
+  <div class="row" style="margin-top:12px;justify-content:flex-start"><input type="checkbox" id="sec" style="flex:0 0 22px;width:22px;height:22px"><span>Use HTTPS</span></div>
+  <button class="primary" id="apiBtn">Save API settings</button>
+  <div class="msg" id="apiMsg"></div>
+</details>
+
+<div class="card">
+  <h2>FIRMWARE</h2>
+  <div class="muted" id="fw"></div>
+  <div id="otaNotice" style="display:none;margin-top:8px;font-weight:600;color:#f0a500"></div>
+  <div id="otaSt" style="display:none;margin-top:6px" class="muted"></div>
+  <div style="display:flex;gap:8px;margin-top:10px">
+    <button class="ghost" id="otaCheckBtn" style="flex:1">Check for update</button>
+    <button class="primary" id="otaApplyBtn" style="display:none;flex:1">Update now</button>
+  </div>
+  <div class="msg" id="otaMsg"></div>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+let loaded=false, dragging=false, lastBri=0;
+
+async function api(path,body){
+  const o=body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({_tz:-new Date().getTimezoneOffset()},body))};
+  const r=await fetch(path,o);
+  const j=await r.json();
+  if(!r.ok||j.ok===false)throw new Error(j.error||'Request failed');
+  return j;
+}
+function say(id,text,ok){const m=$(id);m.textContent=text;m.className='msg '+(ok?'ok-t':'err-t');if(ok)setTimeout(()=>{if(m.textContent===text)m.textContent=''},4000)}
+async function run(btn,msgId,okText,fn){
+  btn.disabled=true;
+  try{await fn();say(msgId,okText,true)}catch(e){say(msgId,e.message||'Failed',false)}
+  btn.disabled=false;
+}
+
+// local HH:MM <-> UTC HH:MM
+function toUtc(hhmm){const[h,m]=hhmm.split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);return pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())}
+function toLocal(utc){const[h,m]=utc.split(':').map(Number);const d=new Date();d.setUTCHours(h,m,0,0);return pad(d.getHours())+':'+pad(d.getMinutes())}
+
+const lbl=v=>v===0?'Off':String(v);
+const MAX_SCHED=6;let schedEntries=[];
+function mkSel(val){const s=document.createElement('select');for(let v=10;v>=0;v--){const o=document.createElement('option');o.value=v;o.textContent=lbl(v);s.appendChild(o)}s.value=String(val);return s}
+function renderSched(){
+  const box=$('sched');box.innerHTML='';
+  if(!schedEntries.length){const d=document.createElement('div');d.className='muted';d.style.marginTop='10px';d.textContent='No entries. Use the button below to add one.';box.appendChild(d);}
+  else{const h=document.createElement('div');h.className='sched-hdr';['Time','Brightness',''].forEach(t=>{const sp=document.createElement('span');sp.textContent=t;h.appendChild(sp)});box.appendChild(h);
+    schedEntries.forEach((e,i)=>{const row=document.createElement('div');row.className='sched-row';
+      const t=document.createElement('input');t.type='time';t.value=e.time;t.oninput=()=>{schedEntries[i].time=t.value};
+      const s=mkSel(e.level);s.onchange=()=>{schedEntries[i].level=+s.value};
+      const rm=document.createElement('button');rm.textContent='×';rm.className='rmbtn';rm.type='button';rm.onclick=()=>{schedEntries.splice(i,1);renderSched()};
+      row.appendChild(t);row.appendChild(s);row.appendChild(rm);box.appendChild(row);
+    });
+  }
+  $('addSchedBtn').disabled=schedEntries.length>=MAX_SCHED;
+}
+function fillSched(entries){schedEntries=entries.map(e=>({time:toLocal(e.time),level:e.level}));renderSched()}
+
+// ---- Airport rows
+const CAT_COLOR={VFR:'#34c759',MVFR:'#5ac8fa',IFR:'#ff3b30',LIFR:'#af52de'};
+const APT_LABELS=['Airport 1 (LEDs 1-7)','Airport 2 (LEDs 8-14)','Airport 3 (LEDs 15-21)','Airport 4 (LEDs 22-28)'];
+let aptInputs=[];
+function buildAptRows(){
+  const box=$('aptRows');box.innerHTML='';aptInputs=[];
+  APT_LABELS.forEach((lbl,i)=>{
+    const row=document.createElement('div');row.className='apt-row';
+    const inp=document.createElement('input');inp.type='text';inp.maxLength=4;inp.placeholder='KMIC';
+    inp.autocapitalize='characters';inp.autocorrect='off';inp.style.textTransform='uppercase';
+    aptInputs.push(inp);
+    const st=document.createElement('div');st.className='apt-st';st.id='aptSt'+i;
+    const lbEl=document.createElement('div');lbEl.style.cssText='font-size:11px;color:#8e8e93;margin-bottom:2px';lbEl.textContent=lbl;
+    const wrap=document.createElement('div');wrap.style.flex='1';
+    wrap.appendChild(lbEl);wrap.appendChild(st);
+    row.appendChild(inp);row.appendChild(wrap);
+    box.appendChild(row);
+  });
+}
+buildAptRows();
+
+function renderAptStatus(airports){
+  if(!airports)return;
+  airports.forEach((apt,i)=>{
+    const st=$('aptSt'+i);if(!st)return;
+    const pfx=apt.icao?apt.icao+': ':'';
+    if(apt.api_error){st.textContent=pfx+'API error';st.style.color='#e05050';return}
+    if(!apt.metar_cat){st.textContent=pfx+(apt.icao?'fetching...':'—');st.style.color='#8e8e93';return}
+    if(apt.metar_cat==='STALE'){st.textContent=pfx+'Stale observation';st.style.color='#8e8e93';return}
+    const wind=apt.metar_wspd?apt.metar_wspd+' kt wind':'calm';
+    const age=apt.metar_age!=null?apt.metar_age+' min ago':'';
+    st.textContent=pfx+apt.metar_cat+' · '+wind+(age?' · '+age:'');
+    st.style.color=CAT_COLOR[apt.metar_cat]||'#8e8e93';
+  });
+}
+
+function render(s){
+  $('dot').className='dot'+(s.connected?' ok':'');
+  $('wst').textContent=s.connected?('Connected to '+s.ssid):(s.ssid?('Not connected (saved: '+s.ssid+')'):'No WiFi network set');
+  $('wip').textContent=s.connected?('IP '+s.ip+'  |  http://'+s.host):'';
+  $('clock').textContent=s.clock_ok?('Device clock (UTC): '+s.utc):'Device clock not set yet (needs internet).';
+  $('fw').textContent='Firmware '+s.fw;
+  const otaState=s.ota_state||'idle';
+  const notice=$('otaNotice'),otaSt=$('otaSt'),applyBtn=$('otaApplyBtn'),checkBtn=$('otaCheckBtn');
+  if(otaState==='rebooting'){
+    notice.style.display='none';otaSt.style.display='block';otaSt.style.color='';
+    otaSt.textContent='Update installed — device is rebooting. This page will reconnect shortly.';
+    checkBtn.disabled=true;applyBtn.style.display='none';
+  }else if(otaState==='downloading'){
+    notice.style.display='none';otaSt.style.display='block';otaSt.style.color='';
+    otaSt.textContent='Downloading update... '+(s.ota_progress||0)+'%';
+    checkBtn.disabled=true;applyBtn.style.display='none';
+  }else if(otaState==='applying'){
+    notice.style.display='none';otaSt.style.display='block';otaSt.style.color='';
+    otaSt.textContent='Applying update...';
+    checkBtn.disabled=true;applyBtn.style.display='none';
+  }else if(otaState==='checking'){
+    notice.style.display='none';otaSt.style.display='block';otaSt.style.color='';
+    otaSt.textContent='Checking for updates...';
+    checkBtn.disabled=true;applyBtn.style.display='none';
+  }else if(otaState==='error'){
+    notice.style.display='none';otaSt.style.display='block';otaSt.style.color='#e05050';
+    otaSt.textContent='Update failed: '+(s.ota_error||'Unknown error');
+    checkBtn.disabled=false;applyBtn.style.display='none';
+  }else{
+    otaSt.style.display='none';checkBtn.disabled=false;
+    if(s.update_available){
+      notice.style.display='block';notice.textContent='Update available: v'+s.update_version;
+      applyBtn.style.display='block';
+    }else{
+      notice.style.display='none';applyBtn.style.display='none';
+    }
+  }
+  renderAptStatus(s.airports);
+  if(!dragging&&Date.now()-lastBri>2500){$('bri').value=s.bri;$('briLbl').textContent=lbl(s.bri)}
+  if(!loaded){
+    loaded=true;
+    $('ssid').value=s.ssid;$('api').value=s.api;$('sec').checked=s.sec;
+    fillSched(s.schedule);
+    if(s.airports){s.airports.forEach((apt,i)=>{if(aptInputs[i])aptInputs[i].value=apt.icao||''})}
+    const m=s.mode||'weather';selMode=m;
+    document.querySelectorAll('.modebtn').forEach(b=>b.classList.toggle('sel',b.dataset.mode===m));
+    $('colorPick').style.display=m==='solid'?'block':'none';
+    $('patternPick').style.display=m==='pattern'?'block':'none';
+    if(s.pattern_type){selPattern=s.pattern_type;document.querySelectorAll('.patbtn').forEach(b=>b.classList.toggle('sel',b.dataset.pattern===s.pattern_type));}
+  }
+}
+async function poll(){
+  try{render(await api('/api/status'))}catch(e){$('wst').textContent='Connection to device lost. Retrying...';$('dot').className='dot'}
+  setTimeout(poll,5000);
+}
+
+// ---- WiFi scan
+let scanTimer=null;
+$('scanBtn').onclick=async()=>{
+  $('scanBtn').disabled=true;$('scanSt').textContent='Scanning... (the device briefly leaves your WiFi; this page may pause)';$('nets').innerHTML='';
+  try{await api('/api/scan',{})}catch(e){}
+  let tries=0;
+  const tick=async()=>{
+    tries++;
+    try{
+      const r=await api('/api/scan');
+      if(!r.scanning){
+        $('scanBtn').disabled=false;
+        if(r.error){$('scanSt').textContent='Scan failed: '+r.error;return}
+        $('scanSt').textContent=r.networks.length?(r.networks.length+' networks found. Tap one.'):'No networks found.';
+        showNets(r.networks);return;
+      }
+    }catch(e){}
+    if(tries>30){$('scanBtn').disabled=false;$('scanSt').textContent='Scan timed out. Try again.';return}
+    scanTimer=setTimeout(tick,1500);
+  };
+  scanTimer=setTimeout(tick,2000);
+};
+function showNets(list){
+  const ul=$('nets');ul.innerHTML='';
+  list.forEach(n=>{
+    const li=document.createElement('li');li.className='net';
+    const a=document.createElement('span');a.textContent=n.ssid+(n.secure?'  🔒':'');
+    const b=document.createElement('span');b.className='muted';b.textContent=n.rssi+' dBm';
+    li.appendChild(a);li.appendChild(b);
+    li.onclick=()=>{document.querySelectorAll('li.net').forEach(x=>x.classList.remove('sel'));li.classList.add('sel');$('ssid').value=n.ssid;$('pwd').focus()};
+    ul.appendChild(li);
+  });
+}
+$('showBtn').onclick=()=>{const p=$('pwd');const h=p.type==='password';p.type=h?'text':'password';$('showBtn').textContent=h?'Hide':'Show'};
+$('wifiBtn').onclick=()=>run($('wifiBtn'),'wifiMsg','Saved. If you were on the MyAeroGlass hotspot: join your home WiFi, then go to http://myaeroglass-quad.local to continue. If you were already on home WiFi: wait a few seconds and reload.',async()=>{
+  const ssid=$('ssid').value.trim();
+  if(!ssid)throw new Error('Enter or select a network');
+  await api('/api/wifi',{ssid:ssid,password:$('pwd').value});
+  $('pwd').value='';
+});
+
+// ---- Display mode
+const MODE_COLORS=[['white','#fff'],['red','#f00'],['green','#0f0'],['blue','#00f'],['orange','#f80'],['purple','#9b0064'],['cyan','#0cc']];
+let selMode='weather',selColor='white',selPattern='rainbow_chase';
+(()=>{const box=$('modeColors');MODE_COLORS.forEach(([name,hex])=>{const b=document.createElement('button');b.className='colorbtn'+(name==='white'?' sel':'');b.dataset.color=name;b.style.background=hex;b.type='button';b.onclick=()=>{document.querySelectorAll('.colorbtn').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');selColor=name};box.appendChild(b)})})();
+document.querySelectorAll('.modebtn').forEach(b=>{b.onclick=()=>{document.querySelectorAll('.modebtn').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');selMode=b.dataset.mode;$('colorPick').style.display=selMode==='solid'?'block':'none';$('patternPick').style.display=selMode==='pattern'?'block':'none'}});
+document.querySelectorAll('.patbtn').forEach(b=>{b.onclick=()=>{document.querySelectorAll('.patbtn').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');selPattern=b.dataset.pattern}});
+$('modeBtn').onclick=()=>run($('modeBtn'),'modeMsg','Display updated.',async()=>{const body={mode:selMode};if(selMode==='solid')body.color=selColor;if(selMode==='pattern')body.pattern=selPattern;await api('/api/mode',body)});
+
+// ---- Airports
+$('airportsBtn').onclick=()=>run($('airportsBtn'),'airportsMsg','Saved.',async()=>{
+  const codes=aptInputs.map(inp=>inp.value.trim());
+  await api('/api/airports',{airports:codes});
+  aptInputs.forEach((inp,i)=>{
+    const st=$('aptSt'+i);
+    if(st){st.textContent=(codes[i]?codes[i]+': ':'—');st.style.color='#8e8e93';}
+  });
+});
+
+// ---- Brightness
+const bri=$('bri');
+bri.addEventListener('pointerdown',()=>{dragging=true});
+bri.addEventListener('input',()=>{$('briLbl').textContent=lbl(+bri.value)});
+const sendBri=async()=>{
+  dragging=false;lastBri=Date.now();
+  try{await api('/api/brightness',{level:+bri.value});say('briMsg','Saved.',true)}catch(e){say('briMsg',e.message,false)}
+};
+bri.addEventListener('change',sendBri);
+bri.addEventListener('pointerup',()=>{dragging=false});
+
+// ---- Schedule
+$('addSchedBtn').onclick=()=>{if(schedEntries.length<MAX_SCHED){schedEntries.push({time:'08:00',level:7});renderSched()}};
+$('schedBtn').onclick=()=>run($('schedBtn'),'schedMsg','Saved.',async()=>{
+  for(const e of schedEntries){if(!e.time)throw new Error('Set a time for each entry')}
+  const r=await api('/api/schedule',{entries:schedEntries.map(e=>({time:toUtc(e.time),level:e.level}))});
+  fillSched(r.schedule);
+});
+
+// ---- Advanced
+$('apiBtn').onclick=()=>run($('apiBtn'),'apiMsg','Saved.',async()=>{
+  const r=await api('/api/api',{api:$('api').value,sec:$('sec').checked});
+  $('api').value=r.api;
+});
+
+// ---- OTA
+$('otaCheckBtn').onclick=()=>run($('otaCheckBtn'),'otaMsg','Checking...',async()=>{await api('/api/ota/check',{})});
+$('otaApplyBtn').onclick=()=>{
+  if(!confirm('Install firmware update now? The device will reboot. Do not close this page.'))return;
+  run($('otaApplyBtn'),'otaMsg','Update started. Do not close this page.',async()=>{await api('/api/ota/apply',{})});
+};
+
+renderSched();poll();
+</script>
+</body></html>
