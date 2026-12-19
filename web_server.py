@@ -308,7 +308,7 @@ def _post_hostname(d: dict) -> dict:
     name = str(d.get('hostname', '')).strip().lower()
     if not name or len(name) > 32:
         raise ValueError('Hostname must be 1 to 32 characters')
-    if not all(c.isalnum() or c == '-' for c in name):
+    if not all(('a' <= c <= 'z') or ('0' <= c <= '9') or c == '-' for c in name):
         raise ValueError('Hostname may only contain letters, numbers, and hyphens')
     if name.startswith('-') or name.endswith('-'):
         raise ValueError('Hostname cannot start or end with a hyphen')
