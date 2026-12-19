@@ -13,6 +13,7 @@ CONFIG_FILE = 'config.json'
 DEFAULTS = {
     'ssid':                '',
     'password':            '',
+    'hostname':            'myaeroglass-quad',  # mDNS hostname (reachable as <name>.local)
     'icao1':               '',
     'icao2':               '',
     'icao3':               '',

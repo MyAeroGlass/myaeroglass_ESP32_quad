@@ -125,6 +125,7 @@ def _status() -> dict:
         'connected': ok,
         'ip':        sta.ifconfig()[0] if ok else '',
         'ssid':      config.data.get('ssid', ''),
+        'hostname':  config.data.get('hostname', wifi_handler.HOSTNAME),
         'api':       config.data.get('api', ''),
         'sec':       bool(config.data.get('sec', True)),
         'bri':       int(_led_ctx.get('bri_index', 10)) if _led_ctx else 10,
@@ -190,6 +191,11 @@ async def _reconnect_soon():
         print('[web] New WiFi credentials saved, reconnecting')
     except Exception as e:
         print('[web] Disconnect error:', e)
+
+
+async def _reboot_soon():
+    await asyncio.sleep_ms(2000)
+    machine.reset()
 
 
 # ── POST handlers ─────────────────────────────────────────────────────────────
@@ -298,6 +304,24 @@ def _post_mode(d: dict) -> dict:
     return {'ok': True, 'mode': mode}
 
 
+def _post_hostname(d: dict) -> dict:
+    name = str(d.get('hostname', '')).strip().lower()
+    if not name or len(name) > 32:
+        raise ValueError('Hostname must be 1 to 32 characters')
+    if not all(c.isalnum() or c == '-' for c in name):
+        raise ValueError('Hostname may only contain letters, numbers, and hyphens')
+    if name.startswith('-') or name.endswith('-'):
+        raise ValueError('Hostname cannot start or end with a hyphen')
+    config.update({'hostname': name})
+    wifi_handler.HOSTNAME = name
+    try:
+        network.hostname(name)
+    except Exception:
+        pass
+    asyncio.create_task(_reboot_soon())
+    return {'ok': True, 'hostname': name}
+
+
 def _post_schedule(d: dict) -> dict:
     entries = d.get('entries', [])
     if not isinstance(entries, list) or len(entries) > 6:
@@ -386,6 +410,8 @@ async def _serve(reader, writer):
                 res = await _post_brightness(d)
             elif path == '/api/schedule':
                 res = _post_schedule(d)
+            elif path == '/api/hostname':
+                res = _post_hostname(d)
             elif path == '/api/mode':
                 res = _post_mode(d)
             elif path == '/api/ota/check':

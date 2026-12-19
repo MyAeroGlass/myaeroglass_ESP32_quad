@@ -163,6 +163,9 @@ async def main():
 
     config.load()
 
+    # Apply persisted hostname so connect() registers the right mDNS name.
+    wifi_handler.HOSTNAME = config.data.get('hostname', wifi_handler.HOSTNAME)
+
     led_ctx['bri_index'] = config.data.get('bri_index', led_handler.DEFAULT_BRI)
 
     _start_ap()

@@ -122,7 +122,12 @@ input[type=range]{width:100%;margin:14px 0 4px}
 
 <details class="card">
   <summary style="cursor:pointer;color:#8e8e93;font-size:12px;letter-spacing:.6px;font-weight:600;user-select:none">ADVANCED</summary>
-  <label>API hostname</label>
+  <label>Device name</label>
+  <div class="muted" style="margin-bottom:6px">Used as the address on your home network: <span id="hostPreview">myaeroglass-quad</span>.local — only change this if you have more than one MyAeroGlass on the same network. Device will reboot on save.</div>
+  <input type="text" id="hostname" autocapitalize="none" autocorrect="off" placeholder="myaeroglass-quad">
+  <button class="primary" id="hostnameBtn">Save device name</button>
+  <div class="msg" id="hostnameMsg"></div>
+  <label style="margin-top:16px">API hostname</label>
   <input type="text" id="api" autocapitalize="none" autocorrect="off">
   <div class="row" style="margin-top:12px;justify-content:flex-start"><input type="checkbox" id="sec" style="flex:0 0 22px;width:22px;height:22px"><span>Use HTTPS</span></div>
   <button class="primary" id="apiBtn">Save API settings</button>
@@ -258,6 +263,7 @@ function render(s){
   }
   renderAptStatus(s.airports);
   if(!dragging&&Date.now()-lastBri>2500){$('bri').value=s.bri;$('briLbl').textContent=lbl(s.bri)}
+  if(s.hostname){$('hostname').value=s.hostname;$('hostPreview').textContent=s.hostname}
   if(!loaded){
     loaded=true;
     $('ssid').value=s.ssid;$('api').value=s.api;$('sec').checked=s.sec;
@@ -354,6 +360,12 @@ $('schedBtn').onclick=()=>run($('schedBtn'),'schedMsg','Saved.',async()=>{
 });
 
 // ---- Advanced
+$('hostname').oninput=()=>{$('hostPreview').textContent=$('hostname').value||'myaeroglass-quad'};
+$('hostnameBtn').onclick=()=>run($('hostnameBtn'),'hostnameMsg','Saved. Device is rebooting — reconnect at http://'+($('hostname').value||'myaeroglass-quad')+'.local in a few seconds.',async()=>{
+  const r=await api('/api/hostname',{hostname:$('hostname').value});
+  const newUrl='http://'+r.hostname+'.local';
+  setTimeout(()=>{window.location.href=newUrl},6000);
+});
 $('apiBtn').onclick=()=>run($('apiBtn'),'apiMsg','Saved.',async()=>{
   const r=await api('/api/api',{api:$('api').value,sec:$('sec').checked});
   $('api').value=r.api;
