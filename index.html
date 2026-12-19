@@ -264,10 +264,10 @@ function render(s){
   }
   renderAptStatus(s.airports);
   if(!dragging&&Date.now()-lastBri>2500){$('bri').value=s.bri;$('briLbl').textContent=lbl(s.bri)}
-  if(s.hostname){$('hostname').value=s.hostname;$('hostPreview').textContent=s.hostname}
   if(!loaded){
     loaded=true;
     $('ssid').value=s.ssid;$('api').value=s.api;$('sec').checked=s.sec;
+    if(s.hostname){$('hostname').value=s.hostname;$('hostPreview').textContent=s.hostname}
     fillSched(s.schedule);
     if(s.airports){s.airports.forEach((apt,i)=>{if(aptInputs[i])aptInputs[i].value=apt.icao||''})}
     const m=s.mode||'weather';selMode=m;
