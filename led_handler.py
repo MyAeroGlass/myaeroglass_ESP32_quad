@@ -1,6 +1,5 @@
 # led_handler.py - MyAeroGlass ESP32-C5 (Quad Airport)
 # GPIO4 → NeoPixel data (28-LED chain: 4 airports × 7 LEDs)
-# GPIO3 → Button (active-low, pull-up): short press cycles brightness, hold ≥8s reboots
 # GPIO27 → Onboard RGB LED (status mirror)
 #
 # LED groups: airport 1 = LEDs 0-6, airport 2 = 7-13, airport 3 = 14-20, airport 4 = 21-27
@@ -17,7 +16,6 @@ import config
 __version__ = '1.0.0'
 
 LED_PIN        = 4
-BUTTON_PIN     = 3
 NUM_LEDS       = 28
 LEDS_PER_GROUP = 7
 NUM_AIRPORTS   = 4
@@ -33,10 +31,6 @@ CATEGORY_COLOR = {
     'LIFR': (155, 0,   100),
 }
 WHITE = (55, 55, 55)
-
-BTN_DEBOUNCE_MS  = 50
-BTN_SHORT_MAX_MS = 300
-BTN_REBOOT_MS    = 8_000
 
 
 class LedHandler:
@@ -106,47 +100,9 @@ class LedHandler:
         base_hue   = 0
         chase_starts = [time.ticks_ms()] * NUM_AIRPORTS
 
-        btn          = machine.Pin(BUTTON_PIN, machine.Pin.IN, machine.Pin.PULL_UP)
-        last_btn     = btn.value()
-        press_start  = False
-        btn_t0       = time.ticks_ms()
-        press_dur    = 0
-        reboot_fired = False
-
         while True:
             now  = time.ticks_ms()
             mode = np_ctx.get('display_mode', 'weather')
-
-            # ── Button ────────────────────────────────────────────────────────
-            cur = btn.value()
-            if cur != last_btn:
-                await asyncio.sleep_ms(BTN_DEBOUNCE_MS)
-                cur = btn.value()
-                if cur != last_btn:
-                    if not cur and not press_start:
-                        press_start  = True
-                        reboot_fired = False
-                        btn_t0       = time.ticks_ms()
-                    else:
-                        press_dur   = time.ticks_diff(time.ticks_ms(), btn_t0)
-                        press_start = False
-                    last_btn = cur
-                    await asyncio.sleep_ms(BTN_DEBOUNCE_MS)
-
-            if press_start and time.ticks_diff(now, btn_t0) >= BTN_REBOOT_MS and not reboot_fired:
-                print('[led] Long-press (>=8s) — rebooting')
-                np_ctx['long_press'] = True
-                reboot_fired = True
-                press_start  = False
-                press_dur    = 0
-
-            if press_dur > 0 and not reboot_fired:
-                if press_dur < BTN_SHORT_MAX_MS:
-                    idx = self.bri_index - 1
-                    self.bri_index = idx if idx >= 0 else len(BRIGHTNESS) - 1
-                    print(f'[led] Brightness -> level {self.bri_index} ({int(BRIGHTNESS[self.bri_index]*100)}%)')
-                    await self.update_brightness(self.bri_index, np_ctx)
-                press_dur = 0
 
             # ── LED drawing ───────────────────────────────────────────────────
             blink_on = (now // 400) % 2 == 0

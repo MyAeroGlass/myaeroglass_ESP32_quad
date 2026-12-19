@@ -4,13 +4,7 @@ Boot entry point. Orchestrates all async tasks.
 
 GPIO summary:
   GPIO4   → NeoPixel data (28-LED chain: 4 airports × 7 LEDs)
-  GPIO3   → Brightness button (active-low, internal pull-up)
   GPIO27  → Onboard RGB LED (status mirror, tracks airport 1)
-
-Button behaviour:
-  Short press  (< 300 ms)     → cycle brightness
-  Medium hold  (2000–7999 ms) → no action
-  Long hold    (≥ 8000 ms)    → reboot device
 
 Control: web app served by the device (http://192.168.4.1 on the AP,
          http://myaeroglass-quad.local on the home network). No BLE.
@@ -22,7 +16,6 @@ Task map:
   web_server.start             — HTTP config web app on port 80
   ota_handler.ota_loop         — OTA stub
   scheduler.scheduler_loop     — brightness schedule (UTC times)
-  _long_press_watcher          — 8s button hold triggers reboot
   _watchdog_task               — kicks hardware watchdog every 30s
   _nightly_reboot_task         — reboots at 03:00 local time
 """
@@ -97,7 +90,6 @@ def _new_airport():
 
 led_ctx = {
     'rloop':           False,
-    'long_press':      False,
     'bri_index':       led_handler.DEFAULT_BRI,
     'display_mode':    'weather',
     'display_color':   (255, 255, 255),
@@ -163,18 +155,6 @@ async def _nightly_reboot_task():
         await asyncio.sleep(600)
 
 
-# ── Long press watcher ────────────────────────────────────────────────────────
-
-async def _long_press_watcher(led_ctx: dict):
-    while True:
-        if led_ctx.get('long_press', False):
-            print('[main] Long-press — rebooting device...')
-            led_ctx['long_press'] = False
-            await asyncio.sleep(1)
-            machine.reset()
-        await asyncio.sleep_ms(200)
-
-
 # ── Main coroutine ────────────────────────────────────────────────────────────
 
 async def main():
@@ -207,7 +187,6 @@ async def main():
         web_server.start(led_ctx, leds, __version__, wdt),
         ota_handler.ota_loop(led_ctx, wdt, __version__),
         scheduler.scheduler_loop(led_ctx, leds),
-        _long_press_watcher(led_ctx),
         _watchdog_task(wdt),
         _nightly_reboot_task(),
     )
