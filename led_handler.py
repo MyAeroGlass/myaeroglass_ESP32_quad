@@ -32,6 +32,17 @@ CATEGORY_COLOR = {
 }
 WHITE = (55, 55, 55)
 
+# Demo mode: 3 steps × 20 s, 4 airports each. wspd = wind_kt - 5 (matches metar_handler).
+_DEMO_STEPS = [
+    # Step 1: all categories, no wind
+    [('VFR', 0),  ('MVFR', 0), ('IFR', 0),  ('LIFR', 0) ],
+    # Step 2: all VFR, increasing wind (0 / 10kt / 20kt / 30kt)
+    [('VFR', 0),  ('VFR',  5), ('VFR', 15), ('VFR',  25)],
+    # Step 3: mixed categories and winds (15kt / no wind / 10kt / 25kt)
+    [('VFR', 10), ('MVFR', 0), ('IFR', 5),  ('LIFR', 20)],
+]
+_DEMO_STEP_MS = 20_000
+
 
 class LedHandler:
 
@@ -94,11 +105,14 @@ class LedHandler:
             return (h * 3, 0, 255 - h * 3)
 
     async def run(self, np_ctx):
-        XMAS       = [(255, 0, 0), (0, 0, 0), (0, 220, 0), (0, 0, 0)]
-        FADE_WIDTH = 1.0
-        BOARD_DIM  = 0.06
-        base_hue   = 0
-        chase_starts = [time.ticks_ms()] * NUM_AIRPORTS
+        XMAS           = [(255, 0, 0), (0, 0, 0), (0, 220, 0), (0, 0, 0)]
+        FADE_WIDTH     = 1.0
+        BOARD_DIM      = 0.06
+        base_hue       = 0
+        chase_starts   = [time.ticks_ms()] * NUM_AIRPORTS
+        demo_step      = 0
+        demo_step_t0   = time.ticks_ms()
+        demo_chase_t0s = [time.ticks_ms()] * NUM_AIRPORTS
 
         while True:
             now  = time.ticks_ms()
@@ -129,6 +143,47 @@ class LedHandler:
                     pos = int(now // 700) % 4
                     for i in range(NUM_LEDS):
                         self.np[i] = self._dim(XMAS[(i + pos) % 4])
+                    self.np.write()
+                elif ptype == 'demo':
+                    if time.ticks_diff(now, demo_step_t0) >= _DEMO_STEP_MS:
+                        demo_step      = (demo_step + 1) % len(_DEMO_STEPS)
+                        demo_step_t0   = now
+                        demo_chase_t0s = [now] * NUM_AIRPORTS
+                    step = _DEMO_STEPS[demo_step]
+                    for a_idx in range(NUM_AIRPORTS):
+                        cat, wspd = step[a_idx]
+                        base_color = CATEGORY_COLOR[cat]
+                        start = a_idx * LEDS_PER_GROUP
+                        if wspd == 0:
+                            self._set_group(a_idx, base_color)
+                        else:
+                            dim_color = tuple(int(c * 0.6) for c in base_color)
+                            bright    = tuple(min(c + 100, 255) for c in base_color)
+                            divisor   = 8000.0 * (4.0 / wspd)
+                            elapsed   = time.ticks_diff(now, demo_chase_t0s[a_idx])
+                            pos       = (elapsed / divisor) * LEDS_PER_GROUP
+                            pw        = pos % LEDS_PER_GROUP
+                            for i in range(LEDS_PER_GROUP):
+                                sd = i - pw
+                                if sd > LEDS_PER_GROUP / 2:  sd -= LEDS_PER_GROUP
+                                elif sd < -LEDS_PER_GROUP / 2: sd += LEDS_PER_GROUP
+                                d = abs(sd)
+                                if d >= 2.0:
+                                    pixel = base_color
+                                elif sd > 0:
+                                    if d < FADE_WIDTH:
+                                        f = 1.0 - (d / FADE_WIDTH)
+                                        pixel = tuple(int(dim_color[j] + f * (bright[j] - dim_color[j])) for j in range(3))
+                                    else:
+                                        t = (d - FADE_WIDTH) / (2.0 - FADE_WIDTH)
+                                        pixel = tuple(int(dim_color[j] + t * (base_color[j] - dim_color[j])) for j in range(3))
+                                else:
+                                    if d < FADE_WIDTH:
+                                        f = 1.0 - (d / FADE_WIDTH)
+                                        pixel = tuple(int(base_color[j] + f * (bright[j] - base_color[j])) for j in range(3))
+                                    else:
+                                        pixel = base_color
+                                self.np[start + i] = self._dim(pixel)
                     self.np.write()
 
             elif mode == 'solid':

@@ -298,7 +298,7 @@ def _post_mode(d: dict) -> dict:
         _led_ctx['display_color'] = _MODE_COLORS[color]
     elif mode == 'pattern':
         ptype = str(d.get('pattern', 'rainbow_chase')).lower()
-        if ptype not in ('rainbow_chase', 'rainbow_fade', 'christmas'):
+        if ptype not in ('rainbow_chase', 'rainbow_fade', 'christmas', 'demo'):
             raise ValueError('Unknown pattern')
         _led_ctx['pattern_type'] = ptype
     return {'ok': True, 'mode': mode}
