@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MyAeroGlass Quad</title>
+<title>MyAeroGlass Signature Edition</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:-apple-system,system-ui,sans-serif;margin:0;padding:16px;background:#111;color:#eee}
@@ -50,7 +50,7 @@ input[type=range]{width:100%;margin:14px 0 4px}
 }
 </style></head><body>
 <div class="wrap">
-<h1>MyAeroGlass Quad</h1>
+<h1>MyAeroGlass Signature Edition</h1>
 
 <div class="card">
   <h2>STATUS</h2>
@@ -315,7 +315,7 @@ function showNets(list){
   });
 }
 $('showBtn').onclick=()=>{const p=$('pwd');const h=p.type==='password';p.type=h?'text':'password';$('showBtn').textContent=h?'Hide':'Show'};
-$('wifiBtn').onclick=()=>run($('wifiBtn'),'wifiMsg','Saved. If you were on the MyAeroGlass hotspot: join your home WiFi, then go to http://myaeroglass-quad.local to continue. If you were already on home WiFi: wait a few seconds and reload.',async()=>{
+$('wifiBtn').onclick=()=>run($('wifiBtn'),'wifiMsg','Saved. If you were on the MyAeroGlass hotspot: join your home WiFi, then go to http://'+($('hostname').value||'myaeroglass-quad')+'.local to continue. If you were already on home WiFi: wait a few seconds and reload.',async()=>{
   const ssid=$('ssid').value.trim();
   if(!ssid)throw new Error('Enter or select a network');
   await api('/api/wifi',{ssid:ssid,password:$('pwd').value});

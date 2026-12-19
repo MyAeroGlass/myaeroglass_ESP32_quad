@@ -104,7 +104,7 @@ led_ctx = {
 }
 
 # ── AP setup ──────────────────────────────────────────────────────────────────
-AP_SSID     = 'MyAeroGlass Quad'
+AP_SSID     = 'MyAeroGlass Signature Edition'
 AP_PASSWORD = 'Squawk7600'
 
 
