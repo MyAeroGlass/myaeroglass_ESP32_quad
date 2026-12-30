@@ -141,9 +141,8 @@ input[type=range]{width:100%;margin:14px 0 4px}
   <div id="otaNotice" style="display:none;margin-top:8px;font-weight:600;color:#f0a500"></div>
   <div id="otaWarn" style="display:none;margin-top:8px;font-size:13px;color:#8e8e93;line-height:1.6">Before installing: stay connected to this WiFi network, keep this page open, and do not unplug the device. The update takes about 30 seconds. The device will reboot automatically when done and this page will reconnect.<br><br>If the update fails for any reason, the device will automatically restore the previous firmware — it is always safe to retry.</div>
   <div id="otaSt" style="display:none;margin-top:6px" class="muted"></div>
-  <div style="display:flex;gap:8px;margin-top:10px">
-    <button class="ghost" id="otaCheckBtn" style="flex:1">Check for update</button>
-    <button class="primary" id="otaApplyBtn" style="display:none;flex:1">Install Update</button>
+  <div style="margin-top:10px">
+    <button class="primary" id="otaApplyBtn" style="display:none;width:100%">Install Update</button>
   </div>
   <div class="msg" id="otaMsg"></div>
 </div>
@@ -233,29 +232,29 @@ function render(s){
   $('clock').textContent=s.clock_ok?('Device clock (UTC): '+s.utc):'Device clock not set yet (needs internet).';
   $('fw').textContent='Firmware '+s.fw;
   const otaState=s.ota_state||'idle';
-  const notice=$('otaNotice'),otaWarn=$('otaWarn'),otaSt=$('otaSt'),applyBtn=$('otaApplyBtn'),checkBtn=$('otaCheckBtn');
+  const notice=$('otaNotice'),otaWarn=$('otaWarn'),otaSt=$('otaSt'),applyBtn=$('otaApplyBtn');
   if(otaState==='rebooting'){
     notice.style.display='none';otaWarn.style.display='none';otaSt.style.display='block';otaSt.style.color='#5fbd5f';
     otaSt.textContent='Update installed. Device is rebooting — this page will reconnect in a few seconds. Do not unplug the device.';
-    checkBtn.disabled=true;applyBtn.style.display='none';
+    applyBtn.style.display='none';
   }else if(otaState==='downloading'){
     notice.style.display='none';otaWarn.style.display='none';otaSt.style.display='block';otaSt.style.color='';
     otaSt.textContent='Downloading update... '+(s.ota_progress||0)+'% — do not close this page or unplug the device.';
-    checkBtn.disabled=true;applyBtn.style.display='none';
+    applyBtn.style.display='none';
   }else if(otaState==='applying'){
     notice.style.display='none';otaWarn.style.display='none';otaSt.style.display='block';otaSt.style.color='';
     otaSt.textContent='Installing update — do not close this page or unplug the device.';
-    checkBtn.disabled=true;applyBtn.style.display='none';
+    applyBtn.style.display='none';
   }else if(otaState==='checking'){
     notice.style.display='none';otaWarn.style.display='none';otaSt.style.display='block';otaSt.style.color='';
     otaSt.textContent='Checking for updates...';
-    checkBtn.disabled=true;applyBtn.style.display='none';
+    applyBtn.style.display='none';
   }else if(otaState==='error'){
     notice.style.display='none';otaWarn.style.display='none';otaSt.style.display='block';otaSt.style.color='#e05050';
     otaSt.textContent='Update failed: '+(s.ota_error||'Unknown error')+'. Your device is still running the previous firmware and is safe to use. You can try again.';
-    checkBtn.disabled=false;applyBtn.style.display='none';
+    applyBtn.style.display='none';
   }else{
-    otaSt.style.display='none';checkBtn.disabled=false;
+    otaSt.style.display='none';
     if(s.update_available){
       notice.style.display='block';notice.textContent='Firmware update available: v'+s.update_version;
       otaWarn.style.display='block';applyBtn.style.display='block';
@@ -374,7 +373,6 @@ $('apiBtn').onclick=()=>run($('apiBtn'),'apiMsg','Saved.',async()=>{
 });
 
 // ---- OTA
-$('otaCheckBtn').onclick=()=>run($('otaCheckBtn'),'otaMsg','Checking...',async()=>{await api('/api/ota/check',{})});
 $('otaApplyBtn').onclick=()=>{
   if(!confirm('Install firmware update now?\n\nDo not close this page, switch WiFi networks, or unplug the device during the update.\n\nThe device will reboot automatically when done. If the update fails, the previous firmware will be restored automatically.'))return;
   run($('otaApplyBtn'),'otaMsg','Update started — do not close this page or unplug the device.',async()=>{await api('/api/ota/apply',{})});
