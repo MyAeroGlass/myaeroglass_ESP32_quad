@@ -382,6 +382,13 @@ async def _serve(reader, writer):
             await _send_json(writer, _status())
         elif path == '/api/scan':
             await _send_json(writer, _scan)
+        elif path == '/api/crashlog':
+            try:
+                with open('crash.log', 'r') as f:
+                    log = f.read()
+            except OSError:
+                log = ''
+            await _send_json(writer, {'log': log})
         else:
             await _send_error(writer, 404, 'Not found')
         return

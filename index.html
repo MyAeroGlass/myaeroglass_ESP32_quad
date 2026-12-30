@@ -132,6 +132,11 @@ input[type=range]{width:100%;margin:14px 0 4px}
   <div class="row" style="margin-top:12px;justify-content:flex-start"><input type="checkbox" id="sec" style="flex:0 0 22px;width:22px;height:22px"><span>Use HTTPS</span></div>
   <button class="primary" id="apiBtn">Save API settings</button>
   <div class="msg" id="apiMsg"></div>
+  <label style="margin-top:16px">Device log</label>
+  <div class="muted" style="margin-bottom:6px">Crash and error events recorded by the device.</div>
+  <button class="ghost" id="logBtn" style="width:100%">Load log</button>
+  <pre id="logOut" style="display:none;margin-top:8px;font-size:11px;color:#8e8e93;background:#0a0a0a;padding:10px;border-radius:8px;overflow-x:auto;white-space:pre-wrap;word-break:break-all"></pre>
+  <div class="msg" id="logMsg"></div>
 </details>
 
 <div class="card">
@@ -371,6 +376,11 @@ $('apiBtn').onclick=()=>run($('apiBtn'),'apiMsg','Saved.',async()=>{
   const r=await api('/api/api',{api:$('api').value,sec:$('sec').checked});
   $('api').value=r.api;
 });
+
+$('logBtn').onclick=async()=>{
+  try{const r=await api('/api/crashlog');const pre=$('logOut');if(r.log){pre.textContent=r.log;pre.style.display='block';}else{pre.style.display='none';say('logMsg','No log entries recorded.',true);}}
+  catch(e){say('logMsg',e.message,false)}
+};
 
 // ---- OTA
 $('otaApplyBtn').onclick=()=>{
