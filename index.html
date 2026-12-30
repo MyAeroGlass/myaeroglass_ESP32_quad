@@ -74,7 +74,6 @@ input[type=range]{width:100%;margin:14px 0 4px}
 
 <div class="card">
   <h2>AIRPORTS</h2>
-  <div class="muted" style="margin-bottom:4px">LEDs 1-7 · 8-14 · 15-21 · 22-28</div>
   <div id="aptRows"></div>
   <button class="primary" id="airportsBtn">Save airports</button>
   <div class="msg" id="airportsMsg"></div>
@@ -191,7 +190,7 @@ function fillSched(entries){schedEntries=entries.map(e=>({time:toLocal(e.time),l
 
 // ---- Airport rows
 const CAT_COLOR={VFR:'#34c759',MVFR:'#5ac8fa',IFR:'#ff3b30',LIFR:'#af52de'};
-const APT_LABELS=['Airport 1 (LEDs 1-7)','Airport 2 (LEDs 8-14)','Airport 3 (LEDs 15-21)','Airport 4 (LEDs 22-28)'];
+const APT_LABELS=['Airport 1','Airport 2','Airport 3','Airport 4'];
 let aptInputs=[];
 function buildAptRows(){
   const box=$('aptRows');box.innerHTML='';aptInputs=[];
