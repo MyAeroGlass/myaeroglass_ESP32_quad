@@ -343,6 +343,7 @@ $('airportsBtn').onclick=()=>run($('airportsBtn'),'airportsMsg','Saved.',async()
 
 // ---- Brightness
 const bri=$('bri');
+$('briLbl').textContent=lbl(+bri.value);
 bri.addEventListener('pointerdown',()=>{dragging=true});
 bri.addEventListener('input',()=>{$('briLbl').textContent=lbl(+bri.value)});
 const sendBri=async()=>{
