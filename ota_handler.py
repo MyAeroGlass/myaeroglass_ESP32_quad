@@ -93,6 +93,12 @@ def _skip_headers(s) -> int:
         return 200
 
 
+def init(wdt, current_version: str):
+    global _wdt, _fw_current
+    _wdt        = wdt
+    _fw_current = current_version
+
+
 async def check_for_update(led_ctx: dict):
     if not wifi_handler.is_connected():
         print('[ota] WiFi not connected — skipping check')
