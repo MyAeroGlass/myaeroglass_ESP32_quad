@@ -84,7 +84,7 @@ input[type=range]{width:100%;margin:14px 0 4px}
   <h2>BRIGHTNESS</h2>
   <div class="big" id="briLbl">10</div>
   <input type="range" id="bri" min="0" max="10" step="1" value="10">
-  <div class="scale"><span>Off</span><span>10</span></div>
+  <div class="scale"><span>0%</span><span>100%</span></div>
   <div class="msg" id="briMsg"></div>
 </div>
 
@@ -171,7 +171,7 @@ async function run(btn,msgId,okText,fn){
 function toUtc(hhmm){const[h,m]=hhmm.split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);return pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())}
 function toLocal(utc){const[h,m]=utc.split(':').map(Number);const d=new Date();d.setUTCHours(h,m,0,0);return pad(d.getHours())+':'+pad(d.getMinutes())}
 
-const lbl=v=>v===0?'Off':String(v);
+const lbl=v=>v*10+'%';
 const MAX_SCHED=6;let schedEntries=[];
 function mkSel(val){const s=document.createElement('select');for(let v=10;v>=0;v--){const o=document.createElement('option');o.value=v;o.textContent=lbl(v);s.appendChild(o)}s.value=String(val);return s}
 function renderSched(){
