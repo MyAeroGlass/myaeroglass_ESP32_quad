@@ -41,6 +41,9 @@ CHUNK_SIZE       = 512
 SOCKET_TIMEOUT   = 30
 OTA_FLAG         = 'ota_pending'
 
+OTA_HOST   = 'myaeroglass.github.io'
+OTA_PREFIX = '/myaeroglass_ESP32_quad/firmware'
+
 OTA_FILES = [
     'main.py', 'web_server.py', 'led_handler.py', 'metar_handler.py',
     'wifi_handler.py', 'scheduler.py', 'config.py', 'ota_handler.py', 'index.html',
@@ -95,12 +98,11 @@ async def check_for_update(led_ctx: dict):
         print('[ota] WiFi not connected — skipping check')
         return
 
-    proto, host, port = config.api_base_url()
     led_ctx['ota_state'] = 'checking'
     print('[ota] Checking for firmware update...')
 
     try:
-        s    = _open_socket(host, port, '/firmware/latest', proto == 'https')
+        s    = _open_socket(OTA_HOST, 443, OTA_PREFIX + '/latest', True)
         code = _skip_headers(s)
         if code != 200:
             print('[ota] /firmware/latest returned HTTP', code)
@@ -146,16 +148,13 @@ async def apply_update(led_ctx: dict):
         led_ctx['ota_error'] = 'No update version set — run a check first'
         return
 
-    proto, host, port = config.api_base_url()
-    use_ssl           = (proto == 'https')
-
     led_ctx['ota_state']    = 'downloading'
     led_ctx['ota_progress'] = 0
     led_ctx['ota_error']    = None
     print('[ota] Starting update to', target_ver)
 
     try:
-        s    = _open_socket(host, port, '/firmware/latest', use_ssl)
+        s    = _open_socket(OTA_HOST, 443, OTA_PREFIX + '/latest', True)
         code = _skip_headers(s)
         if code != 200:
             raise ValueError('/firmware/latest returned HTTP %d' % code)
@@ -174,11 +173,11 @@ async def apply_update(led_ctx: dict):
                 raise ValueError('Manifest missing file: ' + fname)
 
         for idx, fname in enumerate(OTA_FILES):
-            path = '/firmware/%s/%s' % (target_ver, fname)
+            path = '%s/%s/%s' % (OTA_PREFIX, target_ver, fname)
             tmp  = fname + '.tmp'
             print('[ota] Downloading', fname)
 
-            s    = _open_socket(host, port, path, use_ssl)
+            s    = _open_socket(OTA_HOST, 443, path, True)
             code = _skip_headers(s)
             if code != 200:
                 s.close()
