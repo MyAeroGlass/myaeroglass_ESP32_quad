@@ -183,13 +183,12 @@ async def main():
 
     leds = led_handler.LedHandler()
 
-    ota_handler.init(wdt, __version__)
-
     await asyncio.gather(
         wifi_handler.reconnect_loop(led_ctx),
         metar_handler.poll_loop(led_ctx),
         leds.run(led_ctx),
         web_server.start(led_ctx, leds, __version__, wdt),
+        ota_handler.ota_loop(led_ctx, wdt, __version__),
         scheduler.scheduler_loop(led_ctx, leds),
         _watchdog_task(wdt),
         _nightly_reboot_task(),

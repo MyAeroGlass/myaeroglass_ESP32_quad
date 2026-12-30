@@ -142,7 +142,7 @@ input[type=range]{width:100%;margin:14px 0 4px}
   <div id="otaSt" style="display:none;margin-top:6px" class="muted"></div>
   <div style="display:flex;gap:8px;margin-top:10px">
     <button class="ghost" id="otaCheckBtn" style="flex:1">Check for update</button>
-    <button class="primary" id="otaApplyBtn" style="display:none;flex:1">Update now</button>
+    <button class="primary" id="otaApplyBtn" style="display:none;flex:1">Install Update</button>
   </div>
   <div class="msg" id="otaMsg"></div>
 </div>
@@ -256,7 +256,7 @@ function render(s){
   }else{
     otaSt.style.display='none';checkBtn.disabled=false;
     if(s.update_available){
-      notice.style.display='block';notice.textContent='Update available: v'+s.update_version;
+      notice.style.display='block';notice.textContent='Firmware update available: v'+s.update_version+' — tap Install to update. Keep this page open during installation.';
       applyBtn.style.display='block';
     }else{
       notice.style.display='none';applyBtn.style.display='none';
